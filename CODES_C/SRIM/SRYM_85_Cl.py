@@ -6,7 +6,7 @@ Created on Thu Apr 24 13:58:12 2025
 """
 
 from SRYM_85_Cl_Phy_const import *
-from physics.PhysicalConstants import *
+from CODES_C.traduction_python.physical_constant import *
 import numpy as np
 import math
 
@@ -692,7 +692,7 @@ At_name = Symbol_Z[Zt - 1]
 
 
 N = 5000
-Emax = 100*MeV    #MeV
+Emax = 100*MeV    #MeV #Je ne sais pas pourquoi on pultiplie comme ça
 Emin = 1e-3*MeV  #MeV
 E = Emin
 dE = (math.log(Emax)-math.log(Emin))/(N-1)
