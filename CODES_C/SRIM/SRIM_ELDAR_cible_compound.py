@@ -6,7 +6,7 @@ Created on Fri Jul 18 15:35:44 2025
 """
 
 from SRYM_85_Cl_Phy_const import *
-from physics.PhysicalConstants import *
+from CODES_C.traduction_python.physical_constant import *
 import numpy as np
 import math
 
@@ -59,7 +59,7 @@ def TRIM85_stop_h(Ei , Ztarget):
     else:
         Stop_h = -1.0
         
-    return (Stop_h / 1000.0)*(MeV / (mg/cm2))
+    return (Stop_h / 1000.0) #*(MeV / (mg/cm2))
         
 
 ### -------------------------------------------------------------------------------------------------------------------------
@@ -471,7 +471,7 @@ def TRIM85_stop_nucl_ion( Ei, Zi, Zc):
     nucl_LET = 8.462*0.000000000000001*Zinc*Zcible*Minc*reduced_nucl_LET / ((Minc + Mcible)*(pow(Zinc, 0.23) + pow(Zcible, 0.23)))
     nucl_LET = nucl_LET*Nav / (1000000*mmol)     #en Mev.cm2/g
     
-    return (nucl_LET / 1000)*(MeV / (mg/cm2))
+    return (nucl_LET / 1000) #*(MeV / (mg/cm2))
 
 
 
@@ -656,8 +656,8 @@ for compound in COMPOUND_DATA:
     print("Eincident entre ", Emin, "MeV et ", Emax, "MeV")
 
 
-    dedx_i_conc = T85_LET_ion(E, Zi, Ncomp,Zconc,cconc)/(MeV/(g/cm2))
-    dedx_ni_conc = T85_NUCLET_ion(E, Zi, Ncomp,Zconc,cconc)/(MeV/(g/cm2))
+    dedx_i_conc = T85_LET_ion(E, Zi, Ncomp,Zconc,cconc) #/(MeV/(g/cm2))
+    dedx_ni_conc = T85_NUCLET_ion(E, Zi, Ncomp,Zconc,cconc) #/(MeV/(g/cm2))
     dedx_tot_i_conc = dedx_i_conc + dedx_ni_conc
 
 
@@ -678,8 +678,8 @@ for compound in COMPOUND_DATA:
         
         for i in range (N):
         
-            dedx_i_conc = T85_LET_ion(E, Zi, Ncomp,Zconc,cconc)/(MeV/(g/cm2))
-            dedx_ni_conc = T85_NUCLET_ion(E, Zi, Ncomp,Zconc,cconc)/(MeV/(g/cm2))
+            dedx_i_conc = T85_LET_ion(E, Zi, Ncomp,Zconc,cconc) #/(MeV/(g/cm2))
+            dedx_ni_conc = T85_NUCLET_ion(E, Zi, Ncomp,Zconc,cconc) #/(MeV/(g/cm2))
             dedx_tot_i_conc = dedx_i_conc + dedx_ni_conc
             
             f.write(f"{E:.3e} {dedx_i_conc:.3e} {dedx_ni_conc:.3e} {dedx_tot_i_conc:.3e}  \n")
