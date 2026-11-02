@@ -6,7 +6,7 @@ Created on Fri Jul 18 11:47:33 2025
 """
 
 from SRYM_85_Cl_Phy_const import *
-from physics.PhysicalConstants import *
+from CODES_C.traduction_python.physical_constant import *
 import numpy as np
 import math
 
@@ -59,7 +59,7 @@ def TRIM85_stop_h(Ei , Ztarget):
     else:
         Stop_h = -1.0
         
-    return (Stop_h / 1000.0)*(MeV / (mg/cm2))
+    return (Stop_h / 1000.0) #*(MeV / (mg/cm2))
         
 
 ### -------------------------------------------------------------------------------------------------------------------------
@@ -471,7 +471,7 @@ def TRIM85_stop_nucl_ion( Ei, Zi, Zc):
     nucl_LET = 8.462*0.000000000000001*Zinc*Zcible*Minc*reduced_nucl_LET / ((Minc + Mcible)*(pow(Zinc, 0.23) + pow(Zcible, 0.23)))
     nucl_LET = nucl_LET*Nav / (1000000*mmol)     #en Mev.cm2/g
     
-    return (nucl_LET / 1000)*(MeV / (mg/cm2))
+    return (nucl_LET / 1000)#*(MeV / (mg/cm2))
 
 
 
@@ -579,8 +579,8 @@ for j in [6, 13, 14, 22, 29, 74]:
 
 
     N = 1000
-    Emax = 100*MeV    #MeV
-    Emin = 1e-3*MeV  #MeV
+    Emax = 100 #*MeV    #MeV
+    Emin = 1e-3 #*MeV  #MeV
     E = Emin
     dE = (math.log(Emax)-math.log(Emin))/(N-1)
     
@@ -589,8 +589,8 @@ for j in [6, 13, 14, 22, 29, 74]:
     print("Eincident entre ", Emin, "MeV et ", Emax, "MeV")
     
     
-    dedx_i = TRIM85_stop_ion(E, Zi, Zt)/(MeV/(mg/cm2))
-    dedx_ni = TRIM85_stop_nucl_ion(E, Zi, Zt)/(MeV/(mg/cm2))
+    dedx_i = TRIM85_stop_ion(E, Zi, Zt) #/(MeV/(mg/cm2))
+    dedx_ni = TRIM85_stop_nucl_ion(E, Zi, Zt) #/(MeV/(mg/cm2))
     dedx_tot_i = (dedx_i + dedx_ni)
     
     
@@ -616,8 +616,8 @@ for j in [6, 13, 14, 22, 29, 74]:
                 f.write(f"{E:.3e} {dedx_i:.3e} {dedx_ni:.3e} {dedx_tot_i:.3e}  \n")
                 
                 E = E*math.exp(dE)
-                dedx_i = TRIM85_stop_ion(E, Zi, Zt) / (MeV/(g/cm2))
-                dedx_ni = TRIM85_stop_nucl_ion(E, Zi, Zt) / (MeV/(g/cm2))
-                dedx_tot_i = (dedx_i + dedx_ni) #/ (MeV/(g/cm2))
+                dedx_i = TRIM85_stop_ion(E, Zi, Zt) #/ (MeV/(g/cm2))
+                dedx_ni = TRIM85_stop_nucl_ion(E, Zi, Zt) # / (MeV/(g/cm2))
+                dedx_tot_i = (dedx_i + dedx_ni) #/ (MeV/(g/cm2)) #ici c'étatit déjà commenté, je prend le parti de le faire partout
                     
             f.close()  

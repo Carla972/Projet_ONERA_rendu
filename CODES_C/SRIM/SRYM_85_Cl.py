@@ -6,7 +6,7 @@ Created on Thu Apr 24 13:58:12 2025
 """
 
 from SRYM_85_Cl_Phy_const import *
-from physics.PhysicalConstants import *
+from CODES_C.traduction_python.physical_constant import *
 import numpy as np
 import math
 
@@ -59,7 +59,7 @@ def TRIM85_stop_h(Ei , Ztarget):
     else:
         Stop_h = -1.0
         
-    return (Stop_h / 1000.0)*(MeV / (mg/cm2))
+    return (Stop_h / 1000.0) #*(MeV / (mg/cm2))
         
 
 ### -------------------------------------------------------------------------------------------------------------------------
@@ -471,7 +471,7 @@ def TRIM85_stop_nucl_ion( Ei, Zi, Zc):
     nucl_LET = 8.462*0.000000000000001*Zinc*Zcible*Minc*reduced_nucl_LET / ((Minc + Mcible)*(pow(Zinc, 0.23) + pow(Zcible, 0.23)))
     nucl_LET = nucl_LET*Nav / (1000000*mmol)     #en Mev.cm2/g
     
-    return (nucl_LET / 1000)*(MeV / (mg/cm2))
+    return (nucl_LET / 1000) #*(MeV / (mg/cm2))
 
 
 
@@ -521,11 +521,11 @@ def TRIM85_range_ion( Ei, Zi, Zc, Gaz):
     
     for i in range (nbpoint):
         Energy[i] = Einc_i
-        LET_nucl_ion[i] = TRIM85_stop_nucl_ion(Einc_i, Zinc, Zcible)/(MeV/(mg/cm2))
-        LET_elec_proton[i] = TRIM85_stop_h(Einc_i, Zcible)/(MeV/(mg/cm2))
+        LET_nucl_ion[i] = TRIM85_stop_nucl_ion(Einc_i, Zinc, Zcible) #/(MeV/(mg/cm2))
+        LET_elec_proton[i] = TRIM85_stop_h(Einc_i, Zcible) #/(MeV/(mg/cm2))
         
         if (Zinc != 1):
-            LET_elec_ion[i] = TRIM85_stop_ion(Einc_i, Zinc, Zcible)/(MeV/(mg/cm2))
+            LET_elec_ion[i] = TRIM85_stop_ion(Einc_i, Zinc, Zcible) #/(MeV/(mg/cm2))
             
         Einc_i *= math.exp(dE_inc)
     
@@ -559,7 +559,7 @@ def TRIM85_range_ion( Ei, Zi, Zc, Gaz):
     Parcours = Parcours *1e8
     
     
-    return Parcours*angstrom
+    return Parcours #*angstrom
 
 
 
@@ -692,8 +692,8 @@ At_name = Symbol_Z[Zt - 1]
 
 
 N = 5000
-Emax = 100*MeV    #MeV
-Emin = 1e-3*MeV  #MeV
+Emax = 100 #*MeV    #MeV #Je ne sais pas pourquoi on pultiplie comme ça
+Emin = 1e-3 #*MeV  #MeV
 E = Emin
 dE = (math.log(Emax)-math.log(Emin))/(N-1)
 
@@ -701,10 +701,10 @@ print("Ztarget = ", Zt)
 print("Zincident = ", Zi)
 print("Eincident entre ", Emin, "MeV et ", Emax, "MeV")
 
-dedx_p = TRIM85_stop_h(E, Zt)/(MeV/(mg/cm2))
-dedx_i = TRIM85_stop_ion(E, Zi, Zt)/(MeV/(mg/cm2))
-dedx_ni = TRIM85_stop_nucl_ion(E, Zi, Zt)/(MeV/(mg/cm2))
-Ri = TRIM85_range_ion(E, Zi, Zt, False)/angstrom
+dedx_p = TRIM85_stop_h(E, Zt) #/(MeV/(mg/cm2))
+dedx_i = TRIM85_stop_ion(E, Zi, Zt) #/(MeV/(mg/cm2))
+dedx_ni = TRIM85_stop_nucl_ion(E, Zi, Zt) #/(MeV/(mg/cm2))
+Ri = TRIM85_range_ion(E, Zi, Zt, False) #/angstrom
 Ri_affi = Ri
 
 
@@ -754,10 +754,10 @@ with open(nom_fichier, "a") as f:
         
 
         E = E*math.exp(dE)
-        dedx_p = TRIM85_stop_h(E, Zt)/(MeV/(mg/cm2))
-        dedx_i = TRIM85_stop_ion(E, Zi, Zt)/(MeV/(mg/cm2))
-        dedx_ni = TRIM85_stop_nucl_ion(E, Zi, Zt)/(MeV/(mg/cm2))
-        Ri = TRIM85_range_ion(E, Zi, Zt, False)/angstrom
+        dedx_p = TRIM85_stop_h(E, Zt) #/(MeV/(mg/cm2)) #idem, pourquoi on divise par des unités ? Est ce que ça devait être commenté
+        dedx_i = TRIM85_stop_ion(E, Zi, Zt) #/(MeV/(mg/cm2))
+        dedx_ni = TRIM85_stop_nucl_ion(E, Zi, Zt) #/(MeV/(mg/cm2))
+        Ri = TRIM85_range_ion(E, Zi, Zt, False) #/angstrom
         
         if  Ri >= 1e7:
             Range_unit = "mm"
