@@ -18,8 +18,8 @@ At_name = Symbol_Z[Zt - 1]
 
 
 N = 100
-Emax = 5e2*MeV    #MeV
-Emin = 1e-1*MeV  #MeV
+Emax = 5e2    #MeV
+Emin = 1e-1  #MeV
 E = Emin
 dE = (math.log(Emax)-math.log(Emin))/(N-1)
 
@@ -28,7 +28,7 @@ print("Zincident = ", Zi)
 print("Eincident entre ", Emin, "MeV et ", Emax, "MeV")
 
 
-Ri = TRIM85_range_ion(E, Zi, Zt, False)/m
+Ri = TRIM85_range_ion(E, Zi, Zt, False)
 Ri_affi = Ri
 
 
@@ -51,7 +51,7 @@ for i in range (N):
     Range_Tab[i] = Ri
         
     E = E*math.exp(dE)
-    Ri = TRIM85_range_ion(E, Zi, Zt, False)/m
+    Ri = TRIM85_range_ion(E, Zi, Zt, False)
         
      
     
