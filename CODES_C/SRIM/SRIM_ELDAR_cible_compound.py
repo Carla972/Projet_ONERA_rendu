@@ -4,6 +4,16 @@ Created on Fri Jul 18 15:35:44 2025
 
 @author: cardisso
 """
+import sys
+from pathlib import Path
+
+current_dir = Path(__file__).resolve().parent
+codes_c_dir = current_dir.parent  # points to CODES_C
+pir_dir = codes_c_dir.parent      # points to PIR
+
+if str(pir_dir) not in sys.path:
+    sys.path.append(str(pir_dir))
+
 
 from SRYM_85_Cl_Phy_const import *
 from CODES_C.traduction_python.physical_constant import *
