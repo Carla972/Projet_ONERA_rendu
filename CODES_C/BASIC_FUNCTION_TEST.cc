@@ -67,7 +67,7 @@ int main()
 	// declaration du tableau des dose en fonction de la profondeur
 	// i = N nb of depth
 	// j = Number of energy
-	// k = Number of angles - 1 because 90° is removed the dose is nul in that case by default but we add + 1 colum to define the thicknesses
+	// k = Number of angles - 1 because 90ï¿½ is removed the dose is nul in that case by default but we add + 1 colum to define the thicknesses
 	// Output_Dose[N][NE][0] = range of depths
 	static double Output_Dose[N][NE][Nangle] = { 0 };
 	static double Output_Dose_deE_intTeta[N][NE] = { 0 };
@@ -78,7 +78,7 @@ int main()
 	cible->print_info();
 
 	// *** for TRAD-OMERE database ***
-	rmax = 3.00; // in g/cm² estimated the maximum value for any elements of the Mendeleiev table (max for W is 0.000555 g/cm²)
+	rmax = 3.00; // in g/cmï¿½ estimated the maximum value for any elements of the Mendeleiev table (max for W is 0.000555 g/cmï¿½)
 	rmin = 0.0000001; // 0.0000001
 	// *** for TRAD-OMERE database ***
 	r = rmin;
@@ -91,7 +91,7 @@ int main()
 
 	electron_analytic_QG* TestElectronDose = new electron_analytic_QG();
 	double TestRange = TestElectronDose->range(E_elec[NE - 1], cible, true);
-	cout << "Range electron 3 MeV: " << TestRange << " g/cm²" << endl;
+	cout << "Range electron 3 MeV: " << TestRange << " g/cmï¿½" << endl;
 	cout << "P : " << TestElectronDose->hetadeX_R(E_elec[NE - 1], TestRange / 1, TestRange, cible) << "  no unit" << endl;
 
 	r = rmin;
@@ -121,11 +121,11 @@ int main()
 		DoseFile << "# integration is made other a lambertain distribution (cos(Q)) for a single semi infinite slab other the list of following incidence angles : " << endl;
 		DoseFile << "#{ 0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 80.0, 85.0, 90.0 degres" << endl;
 		DoseFile << "# Dose(E,x) = 1/4 * 1/4pi* sum Dose(E,x,Q) sin(Q)cos(Q)dQ " << endl;
-		DoseFile << "# factor 1/4 is accouting for integration of lambertian flux on a single surface , 1/4pi is to change the dF/DE (cm-2/MeV) in dF/dEdOmega (cm²/MeV/str)" << endl;
+		DoseFile << "# factor 1/4 is accouting for integration of lambertian flux on a single surface , 1/4pi is to change the dF/DE (cm-2/MeV) in dF/dEdOmega (cmï¿½/MeV/str)" << endl;
 		DoseFile << "# in Monte Carlo an equivalent dose calculation with an isotropic flux on a semi infinite single slab (alf space) shall be calculated with 1/4 dF/dE" << endl;
 		DoseFile << "# that correponds to the analytical calculation to a factor 1/4 in the expression integrated above" << endl;
 		DoseFile << "# For a double infinite single slab the analytical calculation muse be multiplied by 2 as well as the flux used in Monte Carlo 1/2dF/dE = 2 w x 1/4 dF/dE " << endl;
-		DoseFile << "# absciss are in g/cm²" << endl;
+		DoseFile << "# absciss are in g/cmï¿½" << endl;
 		DoseFile << "# Yaxis are in Gray.cm2 per incident electrons it means Gray par unit fluence" << endl;
 		DoseFile << "# To calculate the dose(x) for an dF/dE spectrum these data shall be summed as is :" << endl;
 		DoseFile << "# Dose(x) = sum dF/dE Dose(E,x) dE  " << endl;
@@ -147,10 +147,10 @@ int main()
 		fichier << "# Dose in Gray.cm2/e- in Aluminum for 29 electron energies of" << endl;
 		fichier << "#{ 0.0001, 0.0002, 0.0003, 0.0004, 0.0005, 0.0006, 0.0007, 0.0008, 0.0009, 0.001, 0.002, 0.003, 0.004, 0.005, 0.006, 0.007, 0.008, 0.009, 0.01, 0.014499, 0.02, 0.025, 0.03, 0.035, 0.04, 0.045, 0.05, 0.055, 0.06,  0.065, 0.07, 0.075, 0.08, 0.085, 0.09, 0.095, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0  MeV" << endl;
 		fichier << "#{ 0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 80.0, 85.0, 90.0 degres" << endl;
-		fichier << "# absciss are in g/cm²" << endl;
+		fichier << "# absciss are in g/cmï¿½" << endl;
 		fichier << "# Yaxis are in Gray.cm2 per incident electrons it means Gray par unit fluence" << endl;
 		fichier << "# for a given energy dose profiles are provided for the different angles" << endl;
-		fichier << "# (E0,0°), (E0, 5°), (E0, 10°)....(E1,0°), (E1, 5°), (E1, 10°)...  " << endl;
+		fichier << "# (E0,0ï¿½), (E0, 5ï¿½), (E0, 10ï¿½)....(E1,0ï¿½), (E1, 5ï¿½), (E1, 10ï¿½)...  " << endl;
 		fichier << "#" << endl;
 		fichier << std::scientific << std::setprecision(8);
 		// loop on the number of thickness 1000 for TRAD-OMERE-database
@@ -186,7 +186,7 @@ int main()
 	// declaration du tableau des dose en fonction de la profondeur
 	// i = N nb of depth
 	// j = Number of energy
-	// k = Number of angles - 1 because 90° is removed the dose is nul in that case by default but we add + 1 colum to define the thicknesses
+	// k = Number of angles - 1 because 90ï¿½ is removed the dose is nul in that case by default but we add + 1 colum to define the thicknesses
 	// Output_Dose[N][NE][0] = range of depths
 	static double Output_Dose[N][NE][Nangle] = { 0 };
 	static double Output_Dose_deE_intTeta[N][NE] = { 0 };
@@ -197,7 +197,7 @@ int main()
 	cible->print_info();
 
 	// *** for TRAD-OMERE database ***
-	rmax = 3.00; // in g/cm² estimated the maximum value for any elements of the Mendeleiev table (max for W is 0.000555 g/cm²)
+	rmax = 3.00; // in g/cmï¿½ estimated the maximum value for any elements of the Mendeleiev table (max for W is 0.000555 g/cmï¿½)
 	rmin = 0.0000001; // 0.0000001
 	// *** for TRAD-OMERE database ***
 	r = rmin;
@@ -210,7 +210,7 @@ int main()
 
 	electron_analytic_QG* TestElectronDose = new electron_analytic_QG();
 	double TestRange = TestElectronDose->range(E_elec[NE - 1], cible, true);
-	cout << "Range electron 3 MeV: " << TestRange << " g/cm²" << endl;
+	cout << "Range electron 3 MeV: " << TestRange << " g/cmï¿½" << endl;
 	cout << "P : " << TestElectronDose->hetadeX_R(E_elec[NE - 1], TestRange / 1, TestRange, cible) << "  no unit" << endl;
 
 	r = rmin;
@@ -240,11 +240,11 @@ int main()
 		DoseFile << "# integration is made other a lambertain distribution (cos(Q)) for a single semi infinite slab other the list of following incidence angles : " << endl;
 		DoseFile << "#{ 0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 80.0, 85.0, 90.0 degres" << endl;
 		DoseFile << "# Dose(E,x) = 1/4 * 1/4pi* sum Dose(E,x,Q) sin(Q)cos(Q)dQ " << endl;
-		DoseFile << "# factor 1/4 is accouting for integration of lambertian flux on a single surface , 1/4pi is to change the dF/DE (cm-2/MeV) in dF/dEdOmega (cm²/MeV/str)" << endl;
+		DoseFile << "# factor 1/4 is accouting for integration of lambertian flux on a single surface , 1/4pi is to change the dF/DE (cm-2/MeV) in dF/dEdOmega (cmï¿½/MeV/str)" << endl;
 		DoseFile << "# in Monte Carlo an equivalent dose calculation with an isotropic flux on a semi infinite single slab (alf space) shall be calculated with 1/4 dF/dE" << endl;
 		DoseFile << "# that correponds to the analytical calculation to a factor 1/4 in the expression integrated above" << endl;
 		DoseFile << "# For a double infinite single slab the analytical calculation muse be multiplied by 2 as well as the flux used in Monte Carlo 1/2dF/dE = 2 w x 1/4 dF/dE " << endl;
-		DoseFile << "# absciss are in g/cm²" << endl;
+		DoseFile << "# absciss are in g/cmï¿½" << endl;
 		DoseFile << "# Yaxis are in Gray.cm2 per incident electrons it means Gray par unit fluence" << endl;
 		DoseFile << "# To calculate the dose(x) for an dF/dE spectrum these data shall be summed as is :" << endl;
 		DoseFile << "# Dose(x) = sum dF/dE Dose(E,x) dE  " << endl;
@@ -266,10 +266,10 @@ int main()
 		fichier << "# Dose in Gray.cm2/e- in Aluminum for 29 electron energies of" << endl;
 		fichier << "#{ 0.0001, 0.0002, 0.0003, 0.0004, 0.0005, 0.0006, 0.0007, 0.0008, 0.0009, 0.001, 0.002, 0.003, 0.004, 0.005, 0.006, 0.007, 0.008, 0.009, 0.01, 0.014499, 0.02, 0.025, 0.03, 0.035, 0.04, 0.045, 0.05, 0.055, 0.06,  0.065, 0.07, 0.075, 0.08, 0.085, 0.09, 0.095, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0  MeV" << endl;
 		fichier << "#{ 0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 80.0, 85.0, 90.0 degres" << endl;
-		fichier << "# absciss are in g/cm²" << endl;
+		fichier << "# absciss are in g/cmï¿½" << endl;
 		fichier << "# Yaxis are in Gray.cm2 per incident electrons it means Gray par unit fluence" << endl;
 		fichier << "# for a given energy dose profiles are provided for the different angles" << endl;
-		fichier << "# (E0,0°), (E0, 5°), (E0, 10°)....(E1,0°), (E1, 5°), (E1, 10°)...  " << endl;
+		fichier << "# (E0,0ï¿½), (E0, 5ï¿½), (E0, 10ï¿½)....(E1,0ï¿½), (E1, 5ï¿½), (E1, 10ï¿½)...  " << endl;
 		fichier << "#" << endl;
 		fichier << std::scientific << std::setprecision(8);
 		// loop on the number of thickness 1000 for TRAD-OMERE-database
