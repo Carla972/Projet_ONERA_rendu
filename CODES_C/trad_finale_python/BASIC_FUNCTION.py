@@ -3,7 +3,7 @@ from compound_target_material import CompoundTargetMaterial
 from electron_analytic_QG import ElectronAnalyticQG
 from kinetic import Kinetic
 from donnees import Donnees
-from BASIC_FUNCTION import step_function, kronecker
+from BASIC_FUNCTION_test import step_function, kronecker
 
 if __name__ == "__main__":
     # 1. Test Matériau Pur (Silicium)
