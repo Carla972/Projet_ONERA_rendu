@@ -688,8 +688,8 @@ for compound in COMPOUND_DATA:
         
         for i in range (N):
         
-            dedx_i_conc = T85_LET_ion(E, Zi, Ncomp,Zconc,cconc) #/(MeV/(g/cm2))
-            dedx_ni_conc = T85_NUCLET_ion(E, Zi, Ncomp,Zconc,cconc) #/(MeV/(g/cm2))
+            dedx_i_conc = T85_LET_ion(E, Zi, Ncomp,Zconc,cconc) *1000 #/(MeV/(g/cm2))
+            dedx_ni_conc = T85_NUCLET_ion(E, Zi, Ncomp,Zconc,cconc)*1000 #/(MeV/(g/cm2))
             dedx_tot_i_conc = dedx_i_conc + dedx_ni_conc
             
             f.write(f"{E:.3e} {dedx_i_conc:.3e} {dedx_ni_conc:.3e} {dedx_tot_i_conc:.3e}  \n")

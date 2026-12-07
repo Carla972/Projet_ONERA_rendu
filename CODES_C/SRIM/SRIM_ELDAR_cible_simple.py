@@ -626,8 +626,8 @@ for j in [6, 13, 14, 22, 29, 74]:
                 f.write(f"{E:.3e} {dedx_i:.3e} {dedx_ni:.3e} {dedx_tot_i:.3e}  \n")
                 
                 E = E*math.exp(dE)
-                dedx_i = TRIM85_stop_ion(E, Zi, Zt) #/ (MeV/(g/cm2))
-                dedx_ni = TRIM85_stop_nucl_ion(E, Zi, Zt) # / (MeV/(g/cm2))
-                dedx_tot_i = (dedx_i + dedx_ni) #/ (MeV/(g/cm2)) #ici c'étatit déjà commenté, je prend le parti de le faire partout
+                dedx_i = TRIM85_stop_ion(E, Zi, Zt)*1000 #/ (MeV/(g/cm2))
+                dedx_ni = TRIM85_stop_nucl_ion(E, Zi, Zt)*1000 # / (MeV/(g/cm2))
+                dedx_tot_i = (dedx_i + dedx_ni)*1000 #/ (MeV/(g/cm2)) #ici c'étatit déjà commenté, je prend le parti de le faire partout
                     
             f.close()  
