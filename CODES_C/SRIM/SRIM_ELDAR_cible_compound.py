@@ -6,6 +6,8 @@ Created on Fri Jul 18 15:35:44 2025
 """
 import sys
 from pathlib import Path
+import numpy as np
+import math
 
 current_dir = Path(__file__).resolve().parent
 codes_c_dir = current_dir.parent  # points to CODES_C
@@ -597,7 +599,7 @@ COMPOUND_DATA = [
     # ("PMMA", "Plexiglas (PMMA)", 6, 12, None, "solide", 1.18),
 ]
 
-
+"""
 for compound in COMPOUND_DATA:
     
     Zi = 14
@@ -637,21 +639,21 @@ for compound in COMPOUND_DATA:
     inc_name = Symbol_Z[Zi-1]        #name of the inciding particle
     atomic_percent = np.zeros(Ncomp)
     nb_atom = 0.0
-    """
-    for i in range (Ncomp):
-        ro_conc += Specific_gravity_Z[Zconc[i]]
-        
-        if (cconc[i] == 1):
-            Compound_name += str(Symbol_Z[Zconc[i] - 1])
-        else:  
-            Compound_name += str(Symbol_Z[Zconc[i] - 1]) + str(cconc[i]) + " "
     
-        target += str(Zconc[i]) + " "
-        nb_atom += cconc[i]
+    
+    #for i in range (Ncomp):
+    #    ro_conc += Specific_gravity_Z[Zconc[i]]
+    #   
+    #    if (cconc[i] == 1):
+    #       Compound_name += str(Symbol_Z[Zconc[i] - 1])
+    #    else:  
+    #       Compound_name += str(Symbol_Z[Zconc[i] - 1]) + str(cconc[i]) + " "
+    #
+    #    target += str(Zconc[i]) + " "
+    #    nb_atom += cconc[i]
 
-    for j in range (Ncomp):   #calcul des pourcentage atomique du compound
-        atomic_percent[j] = (cconc[j]/nb_atom)*100
-    """      
+    #for j in range (Ncomp):   #calcul des pourcentage atomique du compound
+    #    atomic_percent[j] = (cconc[j]/nb_atom)*100      
 
     N = 1000
     Emax = 100    #MeV
@@ -698,5 +700,86 @@ for compound in COMPOUND_DATA:
 
 
         f.close()
-        
+"""
+
+# Composition chimique des molécules
+COMPOSITIONS = {
+    "Air": ([7, 8], [16, 4]),
+    "Water": ([1, 8], [2, 1]),
+    "Teflon": ([6, 9], [2, 4]),
+    "Kapton": ([6, 1, 7, 8], [22, 10, 2, 5]),
+    "SiO2": ([14, 8], [1, 2]),
+    "Polystyrene": ([6, 1], [8, 8]),
+    "Graphite": ([6], [1]),
+    "PMMA": ([6, 8, 1], [5, 2, 8]),
+}
+
+
+def generate_compound_dat(
+    target,
+    Zi,
+    output_dir,
+    N=1000,
+    Emin=1e-3,
+    Emax=100
+):
+    """
+    Génère le fichier .dat d'une molécule avec SRIM.
+    Les pouvoirs d'arrêt sont exportés en MeV.cm2/g.
+    """
+
+    if target not in COMPOSITIONS:
+        raise ValueError(f"Molécule inconnue : {target}")
+
+    Zconc, cconc = COMPOSITIONS[target]
+
+    Zconc = np.array(Zconc)
+    cconc = np.array(cconc)
+
+    Ncomp = len(Zconc)
+
+    energies = np.logspace(
+        math.log10(Emin),
+        math.log10(Emax),
+        N
+    )
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    filepath = output_dir / f"{target}.dat"
+
+    # Mode w : on remplace l'ancien fichier
+    with open(filepath, "w", encoding="utf-8") as f:
+
+        f.write(f"{Symbol_Z[Zi-1]} in {target}\n\n")
+        f.write("Kinetic   Electron  Nuclear   Total\n")
+        f.write("Energy    Stp. Pow. Stp. Pow. Stp. Pow.\n")
+        f.write("MeV       MeV cm2/g MeV cm2/g MeV cm2/g\n\n")
+
+        for E in energies:
+
+            dedx_elec = T85_LET_ion(
+                E, Zi, Ncomp, Zconc, cconc
+            )
+
+            dedx_nuc = T85_NUCLET_ion(
+                E, Zi, Ncomp, Zconc, cconc
+            )
+
+            # Conversion MeV.cm2/mg -> MeV.cm2/g
+            dedx_elec *= 1000
+            dedx_nuc *= 1000
+
+            dedx_total = dedx_elec + dedx_nuc
+
+            f.write(
+                f"{E:.3e} "
+                f"{dedx_elec:.3e} "
+                f"{dedx_nuc:.3e} "
+                f"{dedx_total:.3e}\n"
+            )
+
+    return filepath
+
           
