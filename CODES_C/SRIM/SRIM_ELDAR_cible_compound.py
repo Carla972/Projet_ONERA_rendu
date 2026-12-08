@@ -747,7 +747,8 @@ def generate_compound_dat(
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    filepath = output_dir / f"{target}.dat"
+    projectile = Symbol_Z[Zi - 1]
+    filepath = output_dir / f"{target}_{projectile}.dat"
 
     # Mode w : on remplace l'ancien fichier
     with open(filepath, "w", encoding="utf-8") as f:

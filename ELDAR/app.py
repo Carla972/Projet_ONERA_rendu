@@ -4,6 +4,7 @@ import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
 from utils import read_nist_file, compute_continous_slowing_down, compute_dose_profile
+from srim_generator import generate_srim_file
 
 COMPOUND_DATA = [
     ("Air", "Air sec", 7, 14, None, "gaz", 0.0012),
@@ -282,79 +283,108 @@ with st.sidebar:
     # --- Définition du chemin vers les données selon la base sélectionnée ---
     if db_source == "NIST":
         dbpath = "data/pstar/" if particle == "proton" else "data/estar/"
-
+    elif db_source != "SRIM":
+        dbpath = "data/microelec/"  # <-- à adapter selon ton arborescence
+"""
     elif db_source == "SRIM":
         if particle == "proton":
             dbpath = "data/SRIM/proton/"
         else:
             dbpath = "data/SRIM/ion/" + path_ion
-
-    else:
-        dbpath = "data/microelec/"  # <-- à adapter selon ton arborescence
+"""
 
 
 
 
+# --- Chargement des données ---
 
-    # --- Chargement des données ---
-    data_file = f"{dbpath}{selected_material['Symbole']}.dat"  # exemple : data/pstar/Al.txt
-    if os.path.exists(data_file):
-        energies, dedx_elec, dedx_nuc, dedx_total = read_nist_file(data_file, selected_material['Densité'])
-        
-        # Exemple d'affichage de confirmation
-        st.success(f"✅ Data loaded for **{selected_material['Symbole']}**.")
+if db_source == "SRIM":
 
-        e_final, e_profile, range_profile = compute_continous_slowing_down(
-            energy,  # énergie incidente
-            thickness_mm,
-            energies,
-            dedx_elec
+    try:
+        data_file = generate_srim_file(
+            material=selected_material["Symbole"],
+            material_type=material_type,
+            Z_target=int(selected_material["Z"])
+                if material_type == "Element" else None,
+            particle=particle,
+            ion=selected_option_ion if particle == "ion" else None
         )
 
-        range_mid_mm, dose_Gy_per_step = compute_dose_profile(
-            e_profile,
-            range_profile,
-            selected_material['Densité'],
-            verbose=0  # ou 1 si tu veux des logs en console
+        st.success(
+            f"SRIM data generated for {selected_material['Symbole']}."
         )
 
-        df_results = pd.DataFrame({
-            "Thickness (mm)": range_mid_mm,
-            "Incident energy evolution (MeV)": e_profile[:-1],
-            "Dose (Gy/cm²/particle)": dose_Gy_per_step
-        })
-        
+    except Exception as e:
+        st.error(f"SRIM generation error: {e}")
+        st.stop()
 
-        st.markdown("---")
-        st.write("### Calculated results")
-        csv = df_results.to_csv(index=False).encode("utf-8")        
-        st.download_button(
-            label="📥 Download results (.csv)",
-            data=csv,
-            file_name = f"dose_{particle.lower()}_{energy:.2f}MeV_{thickness_mm:.2f}mm_{selected_material.Symbole}.csv",
-            mime="text/csv"
-        )
+elif db_source == "NIST":
+
+    dbpath = "data/pstar/" if particle == "proton" else "data/estar/"
+    data_file = f"{dbpath}{selected_material['Symbole']}.dat"
+
+    if not os.path.exists(data_file):
+        st.error(f"Data not found: {data_file}")
+        st.stop()
 
 
-    else:
-        st.error(f"❌ Data not found for **{selected_material['Symbole']}** : `{data_file}`")
+# --- Lecture commune des fichiers .dat ---
 
+energies, dedx_elec, dedx_nuc, dedx_total = read_nist_file(
+    data_file,
+    selected_material["Densité"]
+)
+
+# --- Calcul du ralentissement ---
+
+e_final, e_profile, range_profile = compute_continous_slowing_down(
+    energy,
+    thickness_mm,
+    energies,
+    dedx_elec
+)
+
+# --- Calcul de la dose ---
+
+range_mid_mm, dose_Gy_per_step = compute_dose_profile(
+    e_profile,
+    range_profile,
+    selected_material["Densité"],
+    verbose=0
+)
+
+df_results = pd.DataFrame({
+    "Thickness (mm)": range_mid_mm,
+    "Incident energy evolution (MeV)": e_profile[:-1],
+    "Dose (Gy/cm²/particle)": dose_Gy_per_step
+})
+
+# --- Création des colonnes de résultats ---
 
 res_col, plot_col = st.columns([1.2, 1.3])
 
+
 # --- Résumé sous le titre principal ---
+
 with res_col:
     st.markdown("---")
     st.subheader("📋 Summary")
+
     if selected_material is not None:
-        st.success(f"Selected element: **{selected_material['Nom']}** ({selected_material['Symbole']})")
+        st.success(
+            f"Selected element: **{selected_material['Nom']}** "
+            f"({selected_material['Symbole']})"
+        )
+
         if material_type == "Element":
             st.markdown(f"- Atomic number : `{selected_material['Z']}`")
+
         st.markdown(f"- Density : `{selected_material['Densité']} g/cm³`")
         st.markdown(f"- State at 25°C : `{selected_material['État']}`")
         st.markdown(f"- Depth : `{thickness_mm:.2f} mm`")
         st.markdown(f"- Particle : `{particle}`")
-        st.markdown(f"- Energy : `{energy:.2f} MeV`")        
+        st.markdown(f"- Energy : `{energy:.2f} MeV`")
+
     else:
         st.info("Select a target item in the sidebar")
 
@@ -380,7 +410,7 @@ with plot_col:
         xaxis=dict(type="log", showgrid=True, gridcolor='gray', tickformat=".0e",
         exponentformat="power"),
         yaxis=dict(type="log", showgrid=True, gridcolor='gray', tickformat=".0e",
-        exponentformat="power", range=[np.log10(ymin), np.log10(ymax)]),        
+        exponentformat="power", range=[np.log10(ymin), np.log10(ymax)]),
     )
     fig_dose.update_xaxes(type="log")
     fig_dose.update_yaxes(type="log", rangemode="tozero")
@@ -403,5 +433,7 @@ with plot_col:
     )
     fig_energy.update_yaxes(rangemode="tozero")
     st.plotly_chart(fig_energy, use_container_width=True)
+
+
 
 

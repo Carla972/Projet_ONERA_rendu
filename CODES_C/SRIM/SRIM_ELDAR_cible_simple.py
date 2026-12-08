@@ -6,6 +6,7 @@ Created on Fri Jul 18 11:47:33 2025
 """
 import sys
 from pathlib import Path
+import numpy as np
 
 current_dir = Path(__file__).resolve().parent
 codes_c_dir = current_dir.parent  # points to CODES_C
@@ -580,6 +581,7 @@ def TRIM85_range_ion( Ei, Zi, Zc, Gaz):
 ################################## TEST Target 1 Element ################################
 #########################################################################################
 
+"""
 for j in [6, 13, 14, 22, 29, 74]:
     Zt = j
     Zi = 14
@@ -631,3 +633,4 @@ for j in [6, 13, 14, 22, 29, 74]:
                 dedx_tot_i = (dedx_i + dedx_ni)*1000 #/ (MeV/(g/cm2)) #ici c'étatit déjà commenté, je prend le parti de le faire partout
                     
             f.close()  
+"""
