@@ -5,6 +5,8 @@ from kinetic import Kinetic
 from donnees import Donnees
 from CODES_C.trad_finale_python.BASIC_FUNCTION import step_function, kronecker
 
+#facteur 2
+
 if __name__ == "__main__":
     # 1. Test Matériau Pur (Silicium)
     si = TargetMaterial("Si")

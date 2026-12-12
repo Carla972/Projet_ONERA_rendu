@@ -3,7 +3,12 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
-from utils import read_nist_file, compute_continous_slowing_down, compute_dose_profile
+from utils import (
+    read_nist_file,
+    compute_continous_slowing_down,
+    compute_dose_profile,
+    compute_electron_analytic_simulation,
+)
 
 COMPOUND_DATA = [
     ("Air", "Air sec", 7, 14, None, "gaz", 0.0012),
@@ -149,6 +154,13 @@ def render_periodic_table(df_elem: pd.DataFrame, state_key: str = "pt_symbol"):
 st.set_page_config(page_title="ElDAR", layout="wide")
 st.title("🧪 ElDAR : El DARiation - dose application")
 
+data_ready = False
+extra_metrics = None
+range_mid_mm = np.array([])
+dose_Gy_per_step = np.array([])
+range_profile = np.array([])
+e_profile = np.array([])
+
 # --- Sidebar paramètres ---
 with st.sidebar:
     st.header("Particle information")
@@ -173,7 +185,15 @@ with st.sidebar:
         path_ion = selected_option_ion + "/"
 
         
-
+    electron_method = None
+    if particle == "electron":
+        st.write("### Electron calculation method")
+        electron_method = st.radio(
+            "Calculation method (e-)",
+            ["Analytic QG", "NIST (ESTAR)"],
+            index=0,
+            horizontal=True,
+        )
 
 
 
@@ -273,32 +293,7 @@ with st.sidebar:
 
 
 
-
-
-
-
     st.write("### Target material selection")
-
-    # --- Choix de la base de données ---
-    db_source = st.radio("Database source", ["NIST", "MicroElec", "SRIM"], horizontal=True)
-
-    # Gestion de la sélection MicroElec
-    if "MicroElec" in db_source:
-        st.warning("The MicroElec database is not yet available. Please select NIST.")
-        st.stop()  # Interrompt le script ici
-    
-    #Gestion de la seletion SRIM
-    if "SRIM" in db_source:
-        if "electron" in particle:
-            st.warning("The SRIM database for electrons is not yet available. Please select NIST.")
-            st.stop()  # Interrompt le script ici
-
-    #Gestion de la seletion SRIM
-    if "NIST" in db_source:
-        if "ion" in particle:
-            st.warning("The NIST database for ions is not yet available. Please select SRIM.")
-            st.stop()  # Interrompt le script ici
-
 
     # --- Choix du type de matériau ---
     material_type = st.radio("Type of material", ["Element", "Compound"], horizontal=True)
@@ -317,68 +312,98 @@ with st.sidebar:
         selected_material = df_elements[df_elements["Symbole"] == chosen_sym].iloc[0]
         st.info(f"Élément sélectionné : **{selected_material['Symbole']} - {selected_material['Nom']}**")
 
-
-
-    # --- Définition du chemin vers les données selon la base sélectionnée ---
-    if db_source == "NIST":
-        dbpath = "data/pstar/" if particle == "proton" else "data/estar/"
-
-    elif db_source == "SRIM":
-        if particle == "proton":
-            dbpath = "data/SRIM/proton/"
-        else:
-            dbpath = "data/SRIM/ion/" + path_ion
-
+    # --- Calcul Analytic QG (électrons) ou chargement des bases ---
+    if particle == "electron" and electron_method == "Analytic QG":
+        db_source = "Analytic QG"
+        try:
+            (
+                energies,
+                dedx_elec,
+                dedx_nuc,
+                dedx_total,
+                e_final,
+                e_profile,
+                range_profile,
+                range_mid_mm,
+                dose_Gy_per_step,
+                extra_metrics,
+            ) = compute_electron_analytic_simulation(
+                material_row=selected_material,
+                material_type=material_type,
+                energy_mev=energy,
+                thickness_mm=thickness_mm,
+                verbose=0,
+            )
+            st.success(f"✅ Analytic QG computed for **{selected_material['Symbole']}**.")
+            data_ready = True
+        except Exception as err:
+            st.error(f"❌ Analytic QG error : {err}")
     else:
-        dbpath = "data/microelec/"  # <-- à adapter selon ton arborescence
+        db_source = st.radio("Database source", ["NIST", "MicroElec", "SRIM"], horizontal=True)
 
+        if "MicroElec" in db_source:
+            st.warning("The MicroElec database is not yet available. Please select NIST.")
+            st.stop()
 
+        if "SRIM" in db_source:
+            if "electron" in particle:
+                st.warning("The SRIM database for electrons is not yet available. Please select NIST.")
+                st.stop()
 
+        if "NIST" in db_source:
+            if "ion" in particle:
+                st.warning("The NIST database for ions is not yet available. Please select SRIM.")
+                st.stop()
 
+        if db_source == "NIST":
+            dbpath = "data/pstar/" if particle == "proton" else "data/estar/"
+        elif db_source == "SRIM":
+            if particle == "proton":
+                dbpath = "data/SRIM/proton/"
+            else:
+                dbpath = "data/SRIM/ion/" + path_ion
+        else:
+            dbpath = "data/microelec/"
 
-    # --- Chargement des données ---
-    data_file = f"{dbpath}{selected_material['Symbole']}.dat"  # exemple : data/pstar/Al.txt
-    if os.path.exists(data_file):
-        energies, dedx_elec, dedx_nuc, dedx_total = read_nist_file(data_file, selected_material['Densité'])
-        
-        # Exemple d'affichage de confirmation
-        st.success(f"✅ Data loaded for **{selected_material['Symbole']}**.")
+        data_file = f"{dbpath}{selected_material['Symbole']}.dat"
+        if os.path.exists(data_file):
+            energies, dedx_elec, dedx_nuc, dedx_total = read_nist_file(
+                data_file, selected_material["Densité"]
+            )
+            st.success(f"✅ Data loaded for **{selected_material['Symbole']}**.")
 
-        e_final, e_profile, range_profile = compute_continous_slowing_down(
-            energy,  # énergie incidente
-            thickness_mm,
-            energies,
-            dedx_elec
-        )
+            e_final, e_profile, range_profile = compute_continous_slowing_down(
+                energy,
+                thickness_mm,
+                energies,
+                dedx_elec,
+            )
+            range_mid_mm, dose_Gy_per_step = compute_dose_profile(
+                e_profile,
+                range_profile,
+                selected_material["Densité"],
+                verbose=0,
+            )
+            data_ready = True
+        else:
+            st.error(f"❌ Data not found for **{selected_material['Symbole']}** : `{data_file}`")
 
-        range_mid_mm, dose_Gy_per_step = compute_dose_profile(
-            e_profile,
-            range_profile,
-            selected_material['Densité'],
-            verbose=0  # ou 1 si tu veux des logs en console
-        )
-
+    if data_ready:
         df_results = pd.DataFrame({
             "Thickness (mm)": range_mid_mm,
             "Incident energy evolution (MeV)": e_profile[:-1],
-            "Dose (Gy/cm²/particle)": dose_Gy_per_step
+            "Dose (Gy/cm²/particle)": dose_Gy_per_step,
         })
-        
 
         st.markdown("---")
         st.write("### Calculated results")
-        csv = df_results.to_csv(index=False).encode("utf-8")        
+        csv = df_results.to_csv(index=False).encode("utf-8")
         st.download_button(
             label="📥 Download results (.csv)",
             data=csv,
-            file_name = f"dose_{particle.lower()}_{energy:.2f}MeV_{thickness_mm:.2f}mm_{selected_material.Symbole}.csv",
-            mime="text/csv"
+            file_name=f"dose_{particle.lower()}_{energy:.2f}MeV_{thickness_mm:.2f}mm_{selected_material.Symbole}.csv",
+            mime="text/csv",
         )
-
-
-    else:
-        st.error(f"❌ Data not found for **{selected_material['Symbole']}** : `{data_file}`")
-
 
 if material_type == "Element":
     selected_material = render_periodic_table(df_elements)
@@ -397,7 +422,11 @@ with res_col:
         st.markdown(f"- State at 25°C : `{selected_material['État']}`")
         st.markdown(f"- Depth : `{thickness_mm:.2f} mm`")
         st.markdown(f"- Particle : `{particle}`")
-        st.markdown(f"- Energy : `{energy:.2f} MeV`")        
+        st.markdown(f"- Energy : `{energy:.2f} MeV`") 
+        st.markdown(f"- Method / Database : `{db_source}`")
+        if extra_metrics is not None:
+            st.markdown(f"- CSDA range (analytic) : `{extra_metrics['csda_range_mm']:.4f} mm`")
+            st.markdown(f"- Electronic LET (analytic) : `{extra_metrics['let_mev_cm']:.4f} MeV/cm`")       
     else:
         st.info("Select a target item in the sidebar")
 
@@ -407,44 +436,45 @@ with plot_col:
     st.markdown("<div style='margin-top: 1em;'></div>", unsafe_allow_html=True)
     st.markdown("#### 📈 Ionizing dose and incident energy evolution profiles")
 
-
+    if data_ready and len(dose_Gy_per_step) > 0:
     # Dose vs profondeur
-    max_dose = max(dose_Gy_per_step)
-    ymin = max_dose / 1e2
-    ymax = max_dose * 2
-    fig_dose = go.Figure()
-    fig_dose.add_trace(go.Scatter(x=range_mid_mm, y=dose_Gy_per_step, mode='lines', name="Dose", line=dict(width=3)))
-    fig_dose.update_layout(
-        xaxis_title="Depth (mm)",
-        yaxis_title="Dose (Gy/cm²/particle)",
-        template="plotly_white",
-        height=350,
-        margin=dict(t=40, b=40, l=40, r=10),
-        xaxis=dict(type="log", showgrid=True, gridcolor='gray', tickformat=".0e",
-        exponentformat="power"),
-        yaxis=dict(type="log", showgrid=True, gridcolor='gray', tickformat=".0e",
-        exponentformat="power", range=[np.log10(ymin), np.log10(ymax)]),        
-    )
-    fig_dose.update_xaxes(type="log")
-    fig_dose.update_yaxes(type="log", rangemode="tozero")
-    st.plotly_chart(fig_dose, use_container_width=True)
+        max_dose = max(dose_Gy_per_step)
+        ymin = max_dose / 1e2
+        ymax = max_dose * 2
+        fig_dose = go.Figure()
+        fig_dose.add_trace(go.Scatter(x=range_mid_mm, y=dose_Gy_per_step, mode='lines', name="Dose", line=dict(width=3)))
+        fig_dose.update_layout(
+            xaxis_title="Depth (mm)",
+            yaxis_title="Dose (Gy/cm²/particle)",
+            template="plotly_white",
+            height=350,
+            margin=dict(t=40, b=40, l=40, r=10),
+            xaxis=dict(type="log", showgrid=True, gridcolor='gray', tickformat=".0e",
+            exponentformat="power"),
+            yaxis=dict(type="log", showgrid=True, gridcolor='gray', tickformat=".0e",
+            exponentformat="power", range=[np.log10(ymin), np.log10(ymax)]),        
+        )
+        fig_dose.update_xaxes(type="log")
+        fig_dose.update_yaxes(type="log", rangemode="tozero")
+        st.plotly_chart(fig_dose, use_container_width=True)
 
 
-    # Énergie vs profondeur
-    fig_energy = go.Figure()
-    fig_energy.add_trace(go.Scatter(x=range_profile, y=e_profile, mode='lines', name="Énergie", line=dict(width=3)))
-    fig_energy.update_layout(
-        xaxis_title="Depth (mm)",
-        yaxis_title="Incident energy (ionizing losses) (MeV)",
-        template="plotly_white",
-        height=350,
-        margin=dict(t=40, b=40, l=40, r=10),
-        xaxis=dict(type="log", showgrid=True, gridcolor='gray', tickformat=".0e",
-        exponentformat="power"),
-        yaxis=dict(showgrid=True, gridcolor='gray', tickformat=".0e",
-        exponentformat="power")
-    )
-    fig_energy.update_yaxes(rangemode="tozero")
-    st.plotly_chart(fig_energy, use_container_width=True)
-
+        # Énergie vs profondeur
+        fig_energy = go.Figure()
+        fig_energy.add_trace(go.Scatter(x=range_profile, y=e_profile, mode='lines', name="Énergie", line=dict(width=3)))
+        fig_energy.update_layout(
+            xaxis_title="Depth (mm)",
+            yaxis_title="Incident energy (ionizing losses) (MeV)",
+            template="plotly_white",
+            height=350,
+            margin=dict(t=40, b=40, l=40, r=10),
+            xaxis=dict(type="log", showgrid=True, gridcolor='gray', tickformat=".0e",
+            exponentformat="power"),
+            yaxis=dict(showgrid=True, gridcolor='gray', tickformat=".0e",
+            exponentformat="power")
+        )
+        fig_energy.update_yaxes(rangemode="tozero")
+        st.plotly_chart(fig_energy, use_container_width=True)
+    else:
+        st.info("No profile data available for the current selection.")
 
